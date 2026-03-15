@@ -4,11 +4,11 @@
 //  Students need to implement various Branch Predictors  //
 //========================================================//
 
-#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "predictor.h"
+
+#include "predictor.hpp"
 
 FILE *stream;
 char *buf = NULL;
@@ -20,7 +20,7 @@ void
 usage()
 {
   fprintf(stderr,"Usage: predictor <options> [<trace>]\n");
-  fprintf(stderr,"       bunzip -kc trace.bz2 | predictor <options>\n");
+  fprintf(stderr,"       bunzip2 -kc trace.bz2 | predictor <options>\n");
   fprintf(stderr," Options:\n");
   fprintf(stderr," --help       Print this message\n");
   fprintf(stderr," --verbose    Print predictions on stdout\n");

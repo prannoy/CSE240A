@@ -6,7 +6,15 @@
 //  described in the README                               //
 //========================================================//
 #include <stdio.h>
-#include "predictor.h"
+#include <stdlib.h>
+#include <memory>
+
+#include "predictor.hpp"
+#include "gshare.hpp"
+#include "tournament.hpp"
+#include "2bc-gskew.hpp"
+
+using std::unique_ptr;
 
 //
 // TODO:Student Information
@@ -33,10 +41,9 @@ int verbose;
 //      Predictor Data Structures     //
 //------------------------------------//
 
-//
-//TODO: Add your own Branch Predictor data structures here
-//
-
+unique_ptr<GSharePredictor> gshareP;
+unique_ptr<TournamentPredictor> tournamentP;
+unique_ptr<TwoBCgskewPredictor> twoBCgskewP;
 
 //------------------------------------//
 //        Predictor Functions         //
@@ -47,9 +54,21 @@ int verbose;
 void
 init_predictor()
 {
-  //
-  //TODO: Initialize Branch Predictor Data Structures
-  //
+  switch (bpType) {
+    case GSHARE:
+      gshareP=std::move(std::make_unique<GSharePredictor>(ghistoryBits));
+      break;
+    case TOURNAMENT:
+      tournamentP=std::move(std::make_unique<TournamentPredictor>(ghistoryBits,
+        pcIndexBits,
+        lhistoryBits));
+      break;
+    case CUSTOM:
+      twoBCgskewP=std::move(std::make_unique<TwoBCgskewPredictor>());
+      break;
+    default:
+      break;
+  }
 }
 
 // Make a prediction for conditional branch instruction at PC 'pc'
@@ -68,8 +87,11 @@ make_prediction(uint32_t pc)
     case STATIC:
       return TAKEN;
     case GSHARE:
+      return gshareP->getPrediction(pc);
     case TOURNAMENT:
+      return tournamentP->getPrediction(pc);
     case CUSTOM:
+      return twoBCgskewP->getPrediction(pc);
     default:
       break;
   }
@@ -85,7 +107,16 @@ make_prediction(uint32_t pc)
 void
 train_predictor(uint32_t pc, uint8_t outcome)
 {
-  //
-  //TODO: Implement Predictor training
-  //
+  switch (bpType) {
+    case GSHARE:
+      gshareP->updatePredictor(pc,outcome);
+      break;
+    case TOURNAMENT:
+      tournamentP->updatePredictor(pc,outcome);
+      break;
+    case CUSTOM:
+      twoBCgskewP->updatePredictor(pc,outcome);
+    default:
+      break;
+  }
 }

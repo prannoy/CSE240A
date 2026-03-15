@@ -1,2 +1,13 @@
 *.o
 src/predictor
+
+test.sh
+CMakeLists.txt
+build
+bin
+.vscode
+
+traces/*
+!traces/*.bz2
+
+push.sh
